@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: insureflow
+      POSTGRES_USER: insureflow
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-secret}
+    ports:
+      - "127.0.0.1:55433:5432"
+    volumes:
+      - insureflow-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: pg_isready -U insureflow -d insureflow
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  insureflow-postgres-data:
