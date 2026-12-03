@@ -15,3 +15,10 @@ spring:
 
   flyway:
     enabled: true
+
+insureflow:
+  security:
+    jwt:
+      issuer: insureflow
+      access-token-ttl: 15m
+      secret: ${INSUREFLOW_JWT_SECRET}

@@ -10,7 +10,6 @@ release.properties
 *.iml
 *.iws
 *.ipr
-out/
 
 ### Eclipse ###
 .classpath
