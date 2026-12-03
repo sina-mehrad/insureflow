@@ -11,6 +11,8 @@ import io.github.sinamehrad.insureflow.identity.application.port.out.UserReposit
 import io.github.sinamehrad.insureflow.identity.domain.model.EmailAddress;
 import io.github.sinamehrad.insureflow.identity.domain.model.User;
 
+import java.nio.charset.StandardCharsets;
+
 public final class AuthenticateUserService implements AuthenticateUserUseCase {
 
     private final UserRepository userRepository;
@@ -30,6 +32,10 @@ public final class AuthenticateUserService implements AuthenticateUserUseCase {
         EmailAddress email = new EmailAddress(command.email());
 
         User user = userRepository.findByEmail(email).orElseThrow(InvalidCredentialsException::new);
+
+        if (command.rawPassword() == null || command.rawPassword().getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new InvalidCredentialsException();
+        }
 
         boolean passwordMatches = passwordHasher.matches(command.rawPassword(), user.getPasswordHash());
 

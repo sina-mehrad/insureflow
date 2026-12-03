@@ -105,10 +105,7 @@ class JwtAccessTokenAdapterTest {
 
         SecretKey differentKey = new SecretKeySpec(differentKeyBytes, "HmacSHA256");
 
-        JwtDecoder differentDecoder = NimbusJwtDecoder
-                .withSecretKey(differentKey)
-                .macAlgorithm(MacAlgorithm.HS256)
-                .build();
+        JwtDecoder differentDecoder = createDecoder(differentKey, Clock.fixed(NOW, ZoneOffset.UTC));
 
         assertThrows(JwtException.class, () -> differentDecoder.decode(accessToken.value()));
     }

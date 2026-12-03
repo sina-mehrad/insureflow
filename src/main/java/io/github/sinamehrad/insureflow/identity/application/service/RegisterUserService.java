@@ -6,6 +6,7 @@ import io.github.sinamehrad.insureflow.identity.application.port.in.RegisterUser
 import io.github.sinamehrad.insureflow.identity.application.port.in.RegisterUserUseCase;
 import io.github.sinamehrad.insureflow.identity.application.port.out.PasswordHasher;
 import io.github.sinamehrad.insureflow.identity.application.port.out.UserRepository;
+import io.github.sinamehrad.insureflow.identity.application.exception.PasswordPolicyViolationException;
 import io.github.sinamehrad.insureflow.identity.domain.model.EmailAddress;
 import io.github.sinamehrad.insureflow.identity.domain.model.PasswordHash;
 import io.github.sinamehrad.insureflow.identity.domain.model.User;
@@ -56,15 +57,15 @@ public class RegisterUserService implements RegisterUserUseCase {
 
     private void validatePassword(String password) {
         if (password == null || password.isBlank()) {
-            throw new IllegalArgumentException("Password cannot be blank");
+            throw new PasswordPolicyViolationException("Password cannot be blank");
         }
 
         if (password.codePointCount(0, password.length()) < MIN_PASSWORD_LENGTH) {
-            throw new IllegalArgumentException("Password must contain at least 15 characters");
+            throw new PasswordPolicyViolationException("Password must contain at least 15 characters");
         }
 
         if (password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
-            throw new IllegalArgumentException("Password cannot exceed 72 bytes");
+            throw new PasswordPolicyViolationException("Password cannot exceed 72 bytes");
         }
     }
 
