@@ -89,4 +89,37 @@ class AuthenticateUserServiceTest {
         verify(accessTokenGenerator, never()).generate(any(), any());
     }
 
+    @Test
+    void shouldRejectPasswordExceedingBcryptLimit() {
+        // 37 characters, but 74 bytes in UTF-8.
+        String oversizedPassword = "é".repeat(37);
+
+        AuthenticateUserCommand command =
+                new AuthenticateUserCommand(EMAIL, oversizedPassword);
+
+        when(userRepository.findByEmail(user.getEmail()))
+                .thenReturn(Optional.of(user));
+
+        assertThrows(
+                InvalidCredentialsException.class,
+                () -> service.authenticate(command));
+
+        verifyNoInteractions(passwordHasher, accessTokenGenerator);
+    }
+
+    @Test
+    void shouldRejectNullPassword() {
+        AuthenticateUserCommand command =
+                new AuthenticateUserCommand(EMAIL, null);
+
+        when(userRepository.findByEmail(user.getEmail()))
+                .thenReturn(Optional.of(user));
+
+        assertThrows(
+                InvalidCredentialsException.class,
+                () -> service.authenticate(command));
+
+        verifyNoInteractions(passwordHasher, accessTokenGenerator);
+    }
+
 }

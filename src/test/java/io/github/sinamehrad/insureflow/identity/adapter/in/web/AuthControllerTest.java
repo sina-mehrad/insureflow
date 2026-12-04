@@ -3,8 +3,10 @@ package io.github.sinamehrad.insureflow.identity.adapter.in.web;
 import io.github.sinamehrad.insureflow.identity.adapter.in.security.SecurityConfiguration;
 import io.github.sinamehrad.insureflow.identity.application.exception.EmailAlreadyRegisteredException;
 import io.github.sinamehrad.insureflow.identity.application.exception.InvalidCredentialsException;
+import io.github.sinamehrad.insureflow.identity.application.exception.PasswordPolicyViolationException;
 import io.github.sinamehrad.insureflow.identity.application.model.AccessToken;
 import io.github.sinamehrad.insureflow.identity.application.port.in.*;
+import io.github.sinamehrad.insureflow.identity.domain.exception.InvalidEmailAddressException;
 import io.github.sinamehrad.insureflow.identity.domain.model.EmailAddress;
 import io.github.sinamehrad.insureflow.identity.domain.model.UserId;
 import io.github.sinamehrad.insureflow.identity.domain.model.UserRole;
@@ -23,6 +25,7 @@ import java.util.UUID;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -188,6 +191,52 @@ class AuthControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.title")
                         .value("Malformed request"));
+    }
+
+    @Test
+    void shouldReturnBadRequestForInvalidEmailAddress() throws Exception {
+        when(registerUserUseCase.register(any(RegisterUserCommand.class)))
+                .thenThrow(new InvalidEmailAddressException());
+
+        mockMvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                    "email": "customer@example.com",
+                                    "password": "a-secure-password"
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title")
+                        .value("Invalid email address"))
+                .andExpect(jsonPath("$.status").value(400));
+    }
+
+    @Test
+    void shouldReturnBadRequestForPasswordPolicyViolation() throws Exception {
+        when(registerUserUseCase.register(any(RegisterUserCommand.class)))
+                .thenThrow(new PasswordPolicyViolationException("Password does not meet the required policy"));
+
+        mockMvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                    "email": "customer@example.com",
+                                    "password": "a-secure-password"
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title")
+                        .value("Password policy violation"))
+                .andExpect(jsonPath("$.status").value(400));
+    }
+
+    @Test
+    void shouldReturnUnauthorizedWhenAccessingProtectedEndpointWithoutToken()
+            throws Exception {
+
+        mockMvc.perform(get("/api/v1/users/me"))
+                .andExpect(status().isUnauthorized());
     }
 
 }

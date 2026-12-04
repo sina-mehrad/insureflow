@@ -93,4 +93,28 @@ class RegisterUserServiceTest {
         verifyNoInteractions(passwordHasher, userRepository);
     }
 
+    @Test
+    void shouldRejectBlankPassword() {
+        RegisterUserCommand command =
+                new RegisterUserCommand("customer@example.com", "   ");
+
+        assertThrows(
+                PasswordPolicyViolationException.class,
+                () -> service.register(command));
+
+        verifyNoInteractions(passwordHasher, userRepository);
+    }
+
+    @Test
+    void shouldRejectNullPassword() {
+        RegisterUserCommand command =
+                new RegisterUserCommand("customer@example.com", null);
+
+        assertThrows(
+                PasswordPolicyViolationException.class,
+                () -> service.register(command));
+
+        verifyNoInteractions(passwordHasher, userRepository);
+    }
+
 }
