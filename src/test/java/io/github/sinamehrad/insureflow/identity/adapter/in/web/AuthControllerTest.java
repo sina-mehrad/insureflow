@@ -162,7 +162,6 @@ class AuthControllerTest {
 
     @Test
     void shouldReturnBadRequestForInvalidRequest() throws Exception {
-
         mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -232,11 +231,8 @@ class AuthControllerTest {
     }
 
     @Test
-    void shouldReturnUnauthorizedWhenAccessingProtectedEndpointWithoutToken()
-            throws Exception {
-
-        mockMvc.perform(get("/api/v1/users/me"))
-                .andExpect(status().isUnauthorized());
+    void shouldReturnUnauthorizedWhenAccessingProtectedEndpointWithoutToken() throws Exception {
+        mockMvc.perform(get("/api/v1/users/me")).andExpect(status().isUnauthorized());
     }
 
 }

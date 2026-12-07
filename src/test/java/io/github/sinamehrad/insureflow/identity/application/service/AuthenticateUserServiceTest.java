@@ -109,15 +109,11 @@ class AuthenticateUserServiceTest {
 
     @Test
     void shouldRejectNullPassword() {
-        AuthenticateUserCommand command =
-                new AuthenticateUserCommand(EMAIL, null);
+        AuthenticateUserCommand command = new AuthenticateUserCommand(EMAIL, null);
 
-        when(userRepository.findByEmail(user.getEmail()))
-                .thenReturn(Optional.of(user));
+        when(userRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
 
-        assertThrows(
-                InvalidCredentialsException.class,
-                () -> service.authenticate(command));
+        assertThrows(InvalidCredentialsException.class, () -> service.authenticate(command));
 
         verifyNoInteractions(passwordHasher, accessTokenGenerator);
     }
