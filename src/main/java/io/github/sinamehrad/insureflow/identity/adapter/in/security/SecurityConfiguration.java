@@ -53,8 +53,10 @@ public class SecurityConfiguration {
                                 "/api/v1/auth/login"
                         ).permitAll()
                         .requestMatchers(
+                                "/docs",
                                 "/swagger-ui/**",
                                 "/swagger-ui.html",
+                                "/v3/api-docs",
                                 "/v3/api-docs/**"
                         ).permitAll()
                         .anyRequest().authenticated())
