@@ -2,8 +2,10 @@ package io.github.sinamehrad.insureflow.identity.adapter.in.web;
 
 import io.github.sinamehrad.insureflow.identity.application.exception.EmailAlreadyRegisteredException;
 import io.github.sinamehrad.insureflow.identity.application.exception.InvalidCredentialsException;
-import io.github.sinamehrad.insureflow.identity.domain.exception.InvalidEmailAddressException;
 import io.github.sinamehrad.insureflow.identity.application.exception.PasswordPolicyViolationException;
+import io.github.sinamehrad.insureflow.identity.domain.exception.InvalidEmailAddressException;
+import io.github.sinamehrad.insureflow.quotation.application.exception.NoAvailableInsuranceProductsException;
+import io.github.sinamehrad.insureflow.quotation.application.exception.QuotationNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -97,6 +99,27 @@ public class IdentityExceptionHandler {
                 "The password does not meet the required policy.",
                 request
         );
+    }
+
+    @ExceptionHandler(QuotationNotFoundException.class)
+    public ResponseEntity<ProblemDetail> handleQuotationNotFound(QuotationNotFoundException exception) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.NOT_FOUND,
+                exception.getMessage()
+        );
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(problem);
+    }
+
+    @ExceptionHandler(NoAvailableInsuranceProductsException.class)
+    public ResponseEntity<ProblemDetail> handleNoAvailableProducts(NoAvailableInsuranceProductsException exception) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                exception.getMessage()
+        );
+
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(problem);
     }
 
     private ResponseEntity<ProblemDetail> createProblem(HttpStatus status,
