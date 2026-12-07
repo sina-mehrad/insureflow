@@ -1,35 +1,36 @@
 package io.github.sinamehrad.insureflow.identity.domain.model;
 
+import io.github.sinamehrad.insureflow.identity.domain.exception.InvalidEmailAddressException;
+
 import java.util.Locale;
-import java.util.Objects;
 
 public record EmailAddress(String value) {
 
     private static final int MAX_LENGTH = 254;
 
     public EmailAddress {
-        Objects.requireNonNull(value, "Email cannot be null");
+        if (value == null) {
+            throw new InvalidEmailAddressException();
+        }
 
         value = value.strip().toLowerCase(Locale.ROOT);
 
         if (value.isBlank()) {
-            throw new IllegalArgumentException("Email cannot be blank");
+            throw new InvalidEmailAddressException();
         }
 
         if (value.length() > MAX_LENGTH) {
-            throw new IllegalArgumentException("Email is too long");
+            throw new InvalidEmailAddressException();
         }
 
         if (value.chars().anyMatch(Character::isWhitespace)) {
-            throw new IllegalArgumentException("Email cannot contain whitespace");
+            throw new InvalidEmailAddressException();
         }
 
         int atIndex = value.indexOf('@');
 
-        if (atIndex <= 0
-                || atIndex != value.lastIndexOf('@')
-                || atIndex == value.length() - 1) {
-            throw new IllegalArgumentException("Invalid email address");
+        if (atIndex <= 0 || atIndex != value.lastIndexOf('@') || atIndex == value.length() - 1) {
+            throw new InvalidEmailAddressException();
         }
     }
 

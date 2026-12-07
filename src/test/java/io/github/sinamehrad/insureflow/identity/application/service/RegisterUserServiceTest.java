@@ -1,6 +1,7 @@
 package io.github.sinamehrad.insureflow.identity.application.service;
 
 import io.github.sinamehrad.insureflow.identity.application.exception.EmailAlreadyRegisteredException;
+import io.github.sinamehrad.insureflow.identity.application.exception.PasswordPolicyViolationException;
 import io.github.sinamehrad.insureflow.identity.application.port.in.RegisterUserCommand;
 import io.github.sinamehrad.insureflow.identity.application.port.in.RegisterUserResult;
 import io.github.sinamehrad.insureflow.identity.application.port.out.PasswordHasher;
@@ -78,7 +79,7 @@ class RegisterUserServiceTest {
     void shouldRejectShortPassword() {
         RegisterUserCommand command = new RegisterUserCommand("customer@example.com", "123");
 
-        assertThrows(IllegalArgumentException.class, () -> service.register(command));
+        assertThrows(PasswordPolicyViolationException.class, () -> service.register(command));
 
         verifyNoInteractions(passwordHasher, userRepository);
     }
@@ -87,7 +88,31 @@ class RegisterUserServiceTest {
     void shouldRejectPasswordExceedingBcryptLimit() {
         RegisterUserCommand command = new RegisterUserCommand("customer@example.com", "a".repeat(73));
 
-        assertThrows(IllegalArgumentException.class, () -> service.register(command));
+        assertThrows(PasswordPolicyViolationException.class, () -> service.register(command));
+
+        verifyNoInteractions(passwordHasher, userRepository);
+    }
+
+    @Test
+    void shouldRejectBlankPassword() {
+        RegisterUserCommand command =
+                new RegisterUserCommand("customer@example.com", "   ");
+
+        assertThrows(
+                PasswordPolicyViolationException.class,
+                () -> service.register(command));
+
+        verifyNoInteractions(passwordHasher, userRepository);
+    }
+
+    @Test
+    void shouldRejectNullPassword() {
+        RegisterUserCommand command =
+                new RegisterUserCommand("customer@example.com", null);
+
+        assertThrows(
+                PasswordPolicyViolationException.class,
+                () -> service.register(command));
 
         verifyNoInteractions(passwordHasher, userRepository);
     }

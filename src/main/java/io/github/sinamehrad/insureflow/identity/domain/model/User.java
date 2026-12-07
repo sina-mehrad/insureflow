@@ -1,6 +1,7 @@
 package io.github.sinamehrad.insureflow.identity.domain.model;
 
 import java.time.Instant;
+import java.util.Objects;
 
 public final class User {
 
@@ -10,16 +11,16 @@ public final class User {
     private final UserRole role;
     private final Instant createdAt;
 
-    public User(UserId id,
-                EmailAddress email,
-                PasswordHash passwordHash,
-                UserRole role,
-                Instant createdAt) {
-        this.id = id;
-        this.email = email;
-        this.passwordHash = passwordHash;
-        this.role = role;
-        this.createdAt = createdAt;
+    private User(UserId id,
+                 EmailAddress email,
+                 PasswordHash passwordHash,
+                 UserRole role,
+                 Instant createdAt) {
+        this.id = Objects.requireNonNull(id);
+        this.email = Objects.requireNonNull(email);
+        this.passwordHash = Objects.requireNonNull(passwordHash);
+        this.role = Objects.requireNonNull(role);
+        this.createdAt = Objects.requireNonNull(createdAt);
     }
 
     public static User register(UserId id,
