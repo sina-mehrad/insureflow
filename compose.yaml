@@ -16,5 +16,21 @@ services:
       retries: 10
       start_period: 10s
 
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/insureflow
+      SPRING_DATASOURCE_USERNAME: insureflow
+      DB_PASSWORD: ${DB_PASSWORD:-secret}
+      INSUREFLOW_JWT_SECRET: ${INSUREFLOW_JWT_SECRET:-}
+      SPRING_DOCKER_COMPOSE_ENABLED: "false"
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 volumes:
   insureflow-postgres-data:
